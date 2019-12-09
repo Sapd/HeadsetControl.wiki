@@ -22,9 +22,12 @@ When clicking on your device, it should display the Product ID
 4. If it works, please also contribute by opening an issue or creating a pull request.
 
 ## Making a pull request
-If your device works, you can contribute like this:
+If your device works, you can contribute like this: (This will help us greatly!)
 1. Fork the repository
 2. Apply your changes to your fork (Please don't do any other changes - do them in a separate request)
-3. https://help.github.com/en/articles/creating-a-pull-request-from-a-fork
+    - If you have no git knowledge, simply edit it online at GitHub in your fork.
+3. Do a pull request https://help.github.com/en/articles/creating-a-pull-request-from-a-fork
+
+Don't hesitate to ask questions by opening up an issue.
 
 
