@@ -12,11 +12,11 @@ Use it like this:
 * `make tidy` clang-tidy is called indicating problems (ignore system header warnings)
 * `make format` will *automatically* format your code to our specification
 
-When you do a Pull Request (PR), the CI will check both, and will also check for unneccessary whitespaces (you can do it yourself with `git diff --check HEAD^`)
+When you do a Pull Request (PR), the CI will check both, and will also check for unneccessary whitespaces (you can also check it yourself with `git diff --check HEAD^`)
 
 # Adding a new headset
 
-You need a bit experience in programming. Start by looking into the devices/ folder, and see how they are programmed (ignore the actual raw package bytes for now).
+You need a bit experience in programming. Start by looking into the devices/ folder, and see how the structure of a device file is set up (ignore the actual raw package bytes for now).
 
 Also you need the original driver-software installed in a Windows machine. This can als be a Windows installation in a virtual machine with USB passthrough.
 
@@ -31,7 +31,7 @@ When changing the slider, probably one (or two) bytes of the data changes. In th
 
 When it's a Set Report, you need to use hid_send_feature_report, and for a write hid_write. You can call those functions directly with the raw data you see at the capturing software. 
 
-For implementation look into other device files, to see how they are set up.
+For the implementation look into other device files, to see how they are set up.
 When creating new source code, make sure to add your files to `src/devices/CMakeLists.txt` and call your init function at `src/device_registry.c`. After creating new files, you'll have to delete your build folder and rerun cmake.
 
 Make sure that you send the correct amount of bytes (like shown in the capturing software), don't cut ending 0-bytes or the Windows implementation will fail. 
