@@ -24,7 +24,7 @@ Use a capturing software like USBLyzer. You will probably see your device in the
 
 While capturing, start to slide the slider of the sidetone option in your driver's software up and down and stop if afterwards.
 
-**SCREENSHOT**
+![Screenshot](https://raw.githubusercontent.com/wiki/Sapd/HeadsetControl/img/usblyzer-void.png)
 
 The data packages consist of packages to your device (the one's without a duration column) and packages to your desktop. You have to search for packages to your device consisting of Set Report or Write.
 When changing the slider, probably one (or two) bytes of the data changes. In the Screenshot you can see the raw data of the Sidetone packet to the Corsair Void, DF being the actual sidetone value. All bytes are relevant for the implementation.
@@ -57,7 +57,7 @@ You can also call the application then normally via windows-cmd or bat file etc.
 
 Windows needs different endpoints then the UNIX-implementations. They are called Usages and Usage Pages. They are even different for different packages. However the HeadsetControl software only supports one endpoint for each device for now.
 
-You can see the endpoints with the hidapi testgut software (found [here](https://github.com/signal11/hidapi/releases) in `hidapi-0.7.0.zip\hidapi-0.7.0\testgui`).
+You can see the endpoints with the hidapi testgut software (found [here](https://github.com/signal11/hidapi/releases) in `hidapi-0.7.0.zip\hidapi-0.7.0\testgui` or directly [here from this repo as .exe](https://raw.githubusercontent.com/wiki/Sapd/HeadsetControl/attachment/testgui.exe)).
 
 Also Windows expects the correct amount of bytes for every packet sent by the software. Linux/MacOS is more forgiving and allows ending 0's to be omitted.
 
