@@ -20,19 +20,70 @@ You need a bit experience in programming. Start by looking into the devices/ fol
 
 Also you need the original driver-software installed in a Windows machine. This can als be a Windows installation in a virtual machine with USB passthrough.
 
-Use a capturing software like USBLyzer. You will probably see your device in the list as "Composite device". Select "USB Input Device" (also the HID devices) for capturing and start it.
+Use a capturing software like [Wireshark](https://www.wireshark.org/#download) or USBLyzer. When installing Wireshark, make sure to select USB support. When Capturing, you will probably see your device in the list as "Composite device". Select "USB Input Device" for capturing and start it; your device is easily identifiable, as it must be named/tagged as "HID" device.
 
-While capturing, start to slide the slider of the sidetone option in your driver's software up and down and stop if afterwards.
+While capturing, start to slide the slider of the sidetone option in your driver's software up and down and stop it afterwards.
 
+Take a look at the following screenshots. Note that Wireshark and USBLyzer show different captures here.
+
+### Wireshark Screenshots ###
+**Sidetone set to 0**
+![Screenshot Wireshark](https://user-images.githubusercontent.com/671752/79334699-13240f00-7f21-11ea-9ad5-0455ad3e9de3.png)
+_[(big version)](https://user-images.githubusercontent.com/671752/79334699-13240f00-7f21-11ea-9ad5-0455ad3e9de3.png)_
+
+**Sidetone set to full**
+![Screenshot Wireshark2](https://user-images.githubusercontent.com/671752/79334709-17502c80-7f21-11ea-996c-84adb58c33c8.png)
+_[(big version)](https://user-images.githubusercontent.com/671752/79334709-17502c80-7f21-11ea-996c-84adb58c33c8.png)_
+
+
+### USBLyzer Screenshot ###
 ![Screenshot](https://raw.githubusercontent.com/wiki/Sapd/HeadsetControl/img/usblyzer-void.png)
 _[(big version)](https://raw.githubusercontent.com/wiki/Sapd/HeadsetControl/img/usblyzer-void.png)_
 
-The data packages consist of packages to your device (the one's without a duration column) and packages to your desktop. You have to search for packages to your device consisting of Set Report or Write.
-When changing the slider, probably one (or two) bytes of the data changes. In the Screenshot you can see the raw data of the Sidetone packet to the Corsair Void, DF being the actual sidetone value. All bytes are relevant for the implementation.
+For Wireshark, you can use a filter like this: 
+`usb.bInterfaceClass == HID && usb.endpoint_address.direction != IN && usb.src == host`
+This will only show HID packets, going from the computer to the headset. Also in the screenshot I added `&& usb.setup.wLength == 64`; as I noticed that a lot of other packets/noise was sent on a different length.
 
-When it's a Set Report, you need to use hid_send_feature_report, and for a write hid_write. You can call those functions directly with the raw data you see at the capturing software. 
+When you look into the WireShark screenshot, you see a SET_REPORT packet with following data:
+```
+ff 0b 00 ff  04 0e 01 05
+01 04 00 *f4*  00 00 00 00
+00 00 00 00  00 00 00 00 
+00 00 00 00  00 00 00 00
+00 00 00 00  00 00 00 00  
+00 00 00 00  00 00 00 00
+00 00 00 00  00 00 00 00
+00 00 00 00  00 00 00 00
+```
 
-For the implementation look into other device files, to see how they are set up.
+Note that the 12th-byte (counting from 1) is changing when setting sidetone. When it's set to full, it seems to be f4, which is 244 in decimal, when off, it is 0.
+
+Also note that the length is 64-byte (as can be read in wLength).
+
+When it's a Set Report, you need to use hid_send_feature_report, and for a write hid_write. You can call those functions directly with the raw data you see at the capturing software. So the following is an example using the data gained:
+
+```c
+static int headset_send_sidetone(hid_device* device_handle, uint8_t num)
+{
+    // num, will be from 0 to 128, we need to map it to the correct value
+    // the range of the void seems to be from 200 to 244
+    // Note that we don't use 0 as minimal target range, as it would behave weirdly
+    //    for the user (lower numbers do nothing then)
+    num = map(num, 0, 128, 200, 244);
+
+    // When initialising this way (on stack), missing values will be automatically set to 0
+    // The size of the array should be correctly set to the value, the capture software shows
+    uint8_t sidetone_data[64] = {0xff, 0x0b, 0, 0xff, 0x04, 0x0e, 0x01, 0x05,
+                                 0x01, 0x04, 0x00, num};
+
+    // Errors will be handled by the main function of HeadsetControl
+    return hid_send_feature_report(device_handle, sidetone_data, sizeof(sidetone_data)/sizeof(sidetone_data[0]));
+}
+```
+
+Note that the code style above is preferred (some code is older and e.g. initialises the array explicitly to 0; however this is unnecessary).
+
+For the full implementation look into other device files, to see how they are set up.
 When creating new source code, make sure to add your files to `src/devices/CMakeLists.txt` and call your init function at `src/device_registry.c`. After creating new files, you'll have to delete your build folder and rerun cmake.
 
 Make sure that you send the correct amount of bytes (like shown in the capturing software), don't cut ending 0-bytes or the Windows implementation will fail. 
