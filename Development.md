@@ -6,7 +6,7 @@ We use the [WebKit](https://webkit.org/code-style-guidelines/) coding style and 
 
 Also we use clang-tidy, it can also be installed via package managers (clang-tidy).
 
-If both is installed, you can build the project with `cmake .. -DENABLE_CLANG_FORMAT=1 DENABLE_CLANG_TIDY=1 -DCMAKE_BUILD_TYPE=Debug`.
+If both is installed, you can build the project with `cmake -DENABLE_CLANG_FORMAT=1 DENABLE_CLANG_TIDY=1 -DCMAKE_BUILD_TYPE=Debug ..`.
 
 Use it like this:
 * `make tidy` clang-tidy is called indicating problems (ignore system header warnings)
