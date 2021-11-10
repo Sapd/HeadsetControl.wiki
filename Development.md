@@ -1,5 +1,7 @@
 See the main [README](https://github.com/Sapd/HeadsetControl/blob/master/README.md) for basic compilation instructions.
 
+Also there is now a dev menu available under `./headsetcontrol --dev -- --dev-help` use it after the instructions below.
+
 # Contributing
 
 We use the [WebKit](https://webkit.org/code-style-guidelines/) coding style and clang-format to enforce it. You can usually install clang-format via package managers (clang-format or clang-format-9.0). 
