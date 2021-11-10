@@ -4,19 +4,16 @@ See the main [README](https://github.com/Sapd/HeadsetControl/blob/master/README.
 
 We use the [WebKit](https://webkit.org/code-style-guidelines/) coding style and clang-format to enforce it. You can usually install clang-format via package managers (clang-format or clang-format-9.0). 
 
-Also we use clang-tidy, it can also be installed via package managers (clang-tidy).
-
-If both is installed, you can build the project with `cmake -DENABLE_CLANG_FORMAT=1 -DENABLE_CLANG_TIDY=1 -DCMAKE_BUILD_TYPE=Debug ..`.
+If both is installed, you can build the project by _creating_ and going into the build folder and then with `cmake -DENABLE_CLANG_FORMAT=1 -DCMAKE_BUILD_TYPE=Debug ..`
 
 Use it like this:
-* `make tidy` clang-tidy is called indicating problems (ignore system header warnings)
 * `make format` will *automatically* format your code to our specification
 
-When you do a Pull Request (PR), the CI will check both, and will also check for unneccessary whitespaces (you can also check it yourself with `git diff --check HEAD^`)
+When you do a Pull Request (PR), the CI will check the format, and will also check for unnecessary whitespaces (you can also check it yourself with `git diff --check HEAD^`)
 
 # Adding a new headset
 
-You need a bit experience in programming. Start by looking into the devices/ folder, and see how the structure of a device file is set up (ignore the actual raw package bytes for now).
+You need a bit experience in programming. Start by looking into the `devices/` folder, and see how the structure of a device file is set up (ignore the actual raw package bytes for now).
 
 Also you need the original driver-software installed in a Windows machine. This can als be a Windows installation in a virtual machine with USB passthrough.
 
@@ -60,7 +57,7 @@ Note that the 12th-byte (counting from 1) is changing when setting sidetone. Whe
 
 Also note that the length is 64-byte (as can be read in wLength).
 
-When it's a Set Report, you need to use hid_send_feature_report, and for a write hid_write. You can call those functions directly with the raw data you see at the capturing software. So the following is an example using the data gained:
+When it's a Set Report, you need to use **hid_send_feature_report**, and for a write **hid_write** !!. You can call those functions directly with the raw data you see at the capturing software. So the following is an example using the data gained:
 
 ```c
 static int headset_send_sidetone(hid_device* device_handle, uint8_t num)
@@ -87,7 +84,17 @@ For the full implementation look into other device files, to see how they are se
 When creating new source code, make sure to add your files to `src/devices/CMakeLists.txt` and call your init function at `src/device_registry.c`. After creating new files, you'll have to delete your build folder and rerun cmake.
 
 Make sure that you send the correct amount of bytes (like shown in the capturing software), don't cut ending 0-bytes or the Windows implementation will fail. 
-Also try to set idUsagePage and idUsage for the Windows implementation, it can be easily found using the testgui of hidapi (see the Windows section below). You can also use the testgui for testing it (but only if it uses set report), simply write the bytes you want to send besides the "Set Report"-button and click it.
+Also try to set idUsagePage and idUsage for the Windows implementation, they can be listed using `./headsetcontrol --dev -- --list --device VENDORID:PRODUCTID` (see the Windows section below).
+
+Before implementing it in code, you can also test the packet with the `--dev` commands. E.g.:
+```
+./headsetcontrol --dev -- --device 0x1b1c:0x1b27 --send-feature "
+0xff, 0x0B, 0, 0xFF, 0x04, 0x0E, 0xFF, 0x05, 0x01, 0x04, 0x00, 200, 0, 0, 0, 0
+0x0, 0x0, 0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x00, 0, 0, 0, 0, 0
+0x0, 0x0, 0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x00, 0, 0, 0, 0, 0
+0x0, 0x0, 0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x00, 0, 0, 0, 0, 0"
+```
+In the dev command line, you can seperate the numbers with spaces, or commas, or new-lines. Also you can write the numbers in either hex (with 0x) or directly as decimal. Also you have the possibility of receiving data, see `./headsetcontrol --dev -- --dev-help`: 
 
 # Windows
 ## Compilation
@@ -103,13 +110,15 @@ Also try to set idUsagePage and idUsage for the Windows implementation, it can b
 9. `cmake -G"MSYS Makefiles" ..`
 10. `make` and if wanted `make install`
 
-You can also call the application then normally via windows-cmd or bat file etc., but you probably need to copy libhidapi-0.dll to the same directory of the executable (can be found at `/mingw64/bin/libhidapi-0.dll`)
+You can also call the application then normally via windows-cmd or bat file etc.
+The application will be statically linked, so you dont need any dependencies when running it.
 
 ## Problems
 
 Windows needs different endpoints then the UNIX-implementations. They are called Usages and Usage Pages. There could be multiple different endpoints for different packets (like sidetone <-> leds). However the HeadsetControl software only supports one endpoint for each device for now.
 
-You can see the endpoints with the hidapi testgui software (found [here](https://github.com/signal11/hidapi/releases) in `hidapi-0.7.0.zip\hidapi-0.7.0\testgui` or directly [here from this repo as .exe](https://raw.githubusercontent.com/wiki/Sapd/HeadsetControl/attachment/testgui.exe)).
+You can see the endpoints with `headsetcontrol --dev -- --list --device VENDORID:PRODUCTID`
+They will be shown as **Usage-Page: 0xff00 Usageid: 0x1** also the **Interface** number could be relevant.
 
 Also Windows expects the correct amount of bytes for every packet sent by the software. Linux/MacOS is more forgiving and allows ending 0's to be omitted.
 
