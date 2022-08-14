@@ -2,6 +2,10 @@ If you have a Corsair (void) and it doesn't find your device you can try this:
 So far, Corsair has always used the same protocol.
 You can simply try adding your device to the existing implementation.
 
+## Check AlsaMixer
+
+In Linux you can check with the CLI program alsamixer wether your headset has sidetone as an audio channel. If so, you **cannot** implement it in HeadsetControl because HIDApi does not support modifying volumes of audio. 
+
 ## Finding your deviceid
 Run headsetcontrol with this parameters: `headsetcontrol --dev -- --list`
 
