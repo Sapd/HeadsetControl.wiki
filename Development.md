@@ -20,7 +20,44 @@ If the Sidetone of your headset is available as audio channel, it cannot be impl
 
 You can however still implement support for battery etc.
 
-# Adding a new headset
+# Check if a similar device already exists
+
+For example, if you have the wireless version of an implemented wired device, you might get it working by simply adding the ID of your headset to the current implementation.
+
+Run headsetcontrol with this parameters: `headsetcontrol --dev -- --list`
+
+You should get an output with a lot of devices. There should be your headset.
+E.g. for Corsair Void:
+```
+Device Found
+  VendorID: 0x1b1c
+ ProductID: 0x1b27
+  path: IOService:/AppleACPIPlatformExpert/PCI0@0/AppleACPIPCI/XHC1@14/XHC1@14000000/HS02@14200000/USB2.0 Hub             @14200000/AppleUSB20Hub@14200000/AppleUSB20HubPort@14220000/USB2.0 Hub             @14220000/AppleUSB20Hub@14220000/AppleUSB20HubPort@14224000/Corsair VOID Wireless Gaming Dongle@14224000/Hid Interface@3/AppleUserUSBHostHIDDevice
+  serial_number:
+  Manufacturer: Corsair
+  Product:      Corsair VOID Wireless Gaming Dongle
+  Interface:    3
+  Usage-Page: 0xff00 Usageid: 0x1
+```
+
+Take note of the ProductID. (**0x1b27** in this case)
+
+### Adding the deviceid to the implementation
+1. Open the implementation of the similar device `src/devices/the_similar_device.c` create a new `#define` for your device where your specify the new device id.
+2. Insert the name of the define into the array PRODUCT_IDS.
+3. Recompile, by cd'ing back to your build folder and simply type `make` (and possibly `make install`).
+4. If it works, please also contribute by opening an issue or creating a pull request.
+
+### Making a pull request
+If your device works, you can contribute like this: (This will help us greatly!)
+1. Fork the repository
+2. Apply your changes to your fork (Please don't do any other changes - do them in a separate request)
+    - If you have no git knowledge, simply edit it online at GitHub in your fork.
+3. Do a pull request https://help.github.com/en/articles/creating-a-pull-request-from-a-fork
+
+Don't hesitate to ask questions by opening up an issue.
+
+# Adding a completely new headset
 
 You need a bit experience in programming. Start by looking into the `devices/` folder, and see how the structure of a device file is set up (ignore the actual raw package bytes for now).
 
