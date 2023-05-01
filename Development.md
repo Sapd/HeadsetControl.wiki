@@ -6,12 +6,19 @@ Also there is now a dev menu available under `./headsetcontrol --dev -- --dev-he
 
 We use the [WebKit](https://webkit.org/code-style-guidelines/) coding style and clang-format to enforce it. You can usually install clang-format via package managers (clang-format or clang-format-9.0). 
 
-If both is installed, you can build the project by _creating_ and going into the build folder and then with `cmake -DENABLE_CLANG_FORMAT=1 -DCMAKE_BUILD_TYPE=Debug ..`
+If both is installed, you can build the project by _creating_ and going into the build folder and then with  
+`cmake -DENABLE_CLANG_FORMAT=1 -DCMAKE_BUILD_TYPE=Debug ..`
 
 Use it like this:
 * `make format` will *automatically* format your code to our specification
 
 When you do a Pull Request (PR), the CI will check the format, and will also check for unnecessary whitespaces (you can also check it yourself with `git diff --check HEAD^`)
+
+# Check alsamixer on Linux
+
+If the Sidetone of your headset is available as audio channel, it cannot be implemented here in Headsetcontrol, as HID does not support changing audio channels. You can easily check this with `alsamixer`. 
+
+You can however still implement support for battery etc.
 
 # Adding a new headset
 
