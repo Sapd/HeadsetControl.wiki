@@ -14,9 +14,15 @@ Use it like this:
 
 When you do a Pull Request (PR), the CI will check the format, and will also check for unnecessary whitespaces (you can also check it yourself with `git diff --check HEAD^`)
 
-# Adding a new device
+# Adding a new device or a feature like battery
 
 Check this wiki entry: https://github.com/Sapd/HeadsetControl/wiki/Development-%E2%80%90-Adding-a-device
+
+If you're done, you can generate a table for updating the `README.md` using:
+
+```bash
+./headsetcontrol --readme-helper
+```
 
 # Adding an entirely new feature to a device
 
