@@ -45,3 +45,9 @@ It is important to acknowledge this:
 If your feature can be solved by a script, it should do so instead of in HeadsetControl itself (and preferably hosted as Third Party repository). Also features like (User-)interface etc. should always be made as Third-Party application in its own repository. Refer to the [https://github.com/Sapd/HeadsetControl/wiki/API-%E2%80%90-Building-Applications-on-top-of-HeadsetControl](API guide) here.
 
 Before starting to make one for the main repo, please open up a Issue or Discussion beforehand.
+
+# Writing a third party app
+
+Refer to the API docs: https://github.com/Sapd/HeadsetControl/wiki/API-%E2%80%90-Building-Applications-on-top-of-HeadsetControl
+
+Feel free to open a PR to link your app in the README of the main repo.
