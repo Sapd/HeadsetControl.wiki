@@ -1,5 +1,5 @@
 If you have a Corsair (void) and it doesn't find your device you can try this:  
-So far, Corsair has always used the same protocol.
+So far, Corsair has always used the same protocol **except for Virtuso and HS series***.
 You can simply try adding your device to the existing implementation.
 
 ## Check AlsaMixer
