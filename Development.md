@@ -57,3 +57,37 @@ Before starting to make one for the main repo, please open up a Issue or Discuss
 Refer to the API docs: https://github.com/Sapd/HeadsetControl/wiki/API-%E2%80%90-Building-Applications-on-top-of-HeadsetControl
 
 Feel free to open a PR to link your app in the README of the main repo.
+
+# Windows
+## Compilation
+
+1. Download and Install [MSYS2](https://www.msys2.org)
+2. `pacman -Syu`
+3. Close the msys terminal and start it again
+4. `pacman -Syu`
+5. `pacman -S mingw-w64-x86_64-gcc mingw-w64-x86_64-cmake mingw-w64-x86_64-hidapi make git`
+6. There should be now also a "MSYS2 MinGW *64*-bit"-shortcut in your start menu (just use Windows Search), start and use it now
+7. git clone the repository
+8. `mkdir build && cd build`
+9. `cmake -G"MSYS Makefiles" ..`
+10. `make` and if wanted `make install`
+
+You can also call the application then normally via windows-cmd or bat file etc.
+The application will be statically linked, so you dont need any dependencies when running it.
+
+## Problems
+
+Windows needs different endpoints then the UNIX-implementations. They are called Usages and Usage Pages. There could be multiple different endpoints for different packets (like sidetone <-> leds). However the HeadsetControl software only supports one endpoint for each device for now.
+
+You can see the endpoints with `headsetcontrol --dev -- --list --device VENDORID:PRODUCTID`
+They will be shown as **Usage-Page: 0xff00 Usageid: 0x1** also the **Interface** number could be relevant.
+
+Also Windows expects the correct amount of bytes for every packet sent by the software. Linux/MacOS is more forgiving and allows ending 0's to be omitted.
+
+### "Incorrect function"
+
+The endpoint (usageid / usagepage) is wrong.
+
+### "Incorrect parameter"
+
+You probably didn't send the correct amount of bytes.
