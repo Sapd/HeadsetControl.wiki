@@ -88,7 +88,7 @@ If there are no devices connected, the devices section will simply be empty and 
 Battery can have following (successful) states (but not all implementations have all of them!):
 - BATTERY_AVAILABLE: Default state, will always display a level of the battery
 - BATTERY_UNAVAILABLE: The command was successful, but the Battery is unavailable for some reason (for example dongle connected but headset offline)
-- BATTERY_CHARGING: The battery is charging. If a level is not available, level will be `-1`. If a level is displayed, it might be unreliable (fluctuating etc. because it is based on voltage)
+- BATTERY_CHARGING: The battery is charging. If a level is not available, level will be `-1`. If a level is displayed, it might be unreliable (fluctuating etc. because it is based on voltage). Only some devices report that state when charging (otherwise Available or Unavailable)
 
 Also there are following errors states, which are however then shown in the error-section (see next chapter below):
 - BATTERY_HIDERROR,
